@@ -29,6 +29,19 @@ public final class ExpressionParser {
                 case '/'->a.divide(b,MathContext.DECIMAL128);default->throw new IllegalStateException();};
         }
     }
+    /** Discover required bindings without evaluating the expression. */
+    public static Set<String> variables(Node root){
+        var names=new TreeSet<String>();
+        var pending=new ArrayDeque<Node>();
+        pending.push(Objects.requireNonNull(root));
+        while(!pending.isEmpty()){
+            Node n=pending.pop();
+            if(n instanceof Variable v)names.add(v.name());
+            else if(n instanceof Unary u)pending.push(u.operand());
+            else if(n instanceof Binary b){pending.push(b.left());pending.push(b.right());}
+        }
+        return Collections.unmodifiableSet(names);
+    }
     private final String source;
     private int cursor;
     private ExpressionParser(String source){this.source=source;}
